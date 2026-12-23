@@ -1,0 +1,17 @@
+{
+  "name": "move-market",
+  "version": "1.0.0",
+  "description": "MOVE MARKET – Die Börse der Bewegungen: Strategisches 2D-Wirtschafts- und Wettrennspiel",
+  "private": true,
+  "scripts": {
+    "start": "python3 -m http.server 8080",
+    "test": "node tests/simulation.test.js"
+  },
+  "keywords": [
+    "game",
+    "economics",
+    "market-simulation",
+    "strategy",
+    "wirtschaftsinformatik"
+  ]
+}

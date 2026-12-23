@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MOVE MARKET – Die Börse der Bewegungen</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- TOP COMMAND BAR -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <span>↗</span>
+        </div>
+        <div>
+          <h1 class="brand-title">MOVE MARKET</h1>
+          <p class="brand-sub">Die Börse der Bewegungen</p>
+        </div>
+      </div>
+
+      <div class="topbar-status">
+        <span id="badge-mode" class="pill pill-mode">Vs. KI</span>
+        <span id="badge-turn" class="pill pill-turn">Runde 1</span>
+        <span id="badge-clock" class="pill pill-mono">00:00</span>
+        <span id="badge-spread" class="pill pill-mono" title="Aktuelle Handelsspanne (Briefkurs − Geldkurs)">Spread 8%</span>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="btn-hint" class="btn-icon" title="Günstigsten Dijkstra-Pfad anzeigen (T)">
+          <span>🧭</span><span class="hide-sm">Pfad-Tipp</span>
+        </button>
+        <button id="btn-pause" class="btn-icon" title="Pause / Fortsetzen (P)">
+          <span id="pause-icon">⏸</span>
+        </button>
+        <button id="btn-sound" class="btn-icon" title="Ton an/aus">
+          <span id="sound-icon">🔊</span>
+        </button>
+        <button id="btn-theme" class="btn-icon" title="Dunkel-/Hell-Modus (Beamer/Präsentation)">
+          <span id="theme-icon">☀️</span>
+        </button>
+        <button id="btn-help" class="btn-icon" title="Regeln, Steuerung &amp; Wirtschaftsmodell">
+          <span>📘</span><span class="hide-sm">Regeln</span>
+        </button>
+        <button id="btn-menu" class="btn-primary-sm">
+          <span>⚙</span><span>Neues Spiel</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- LIVE NEWS & TRADE TICKER -->
+    <div class="ticker-bar" aria-live="polite">
+      <span class="ticker-label">LIVE</span>
+      <div id="ticker-feed" class="ticker-feed">
+        <span class="ticker-item">🔔 Willkommen bei MOVE MARKET – wähle deinen Spielmodus!</span>
+      </div>
+    </div>
+
+    <!-- MAIN 3-COLUMN ARENA -->
+    <main class="arena">
+      <!-- LEFT: PLAYER 1 BOARD -->
+      <section id="panel-p1" class="player-panel">
+        <div class="panel-head">
+          <div class="player-id-wrap">
+            <span class="player-dot dot-p1"></span>
+            <div>
+              <h2 id="p1-name" class="player-title">Du</h2>
+              <span id="p1-status" class="player-sub">Am Zug</span>
+            </div>
+          </div>
+          <span id="p1-net-pill" class="net-pill net-p1">100,00 €</span>
+        </div>
+
+        <div class="kpi-row">
+          <div class="kpi">
+            <span class="kpi-label">Bargeld</span>
+            <span id="p1-cash" class="kpi-val">100,00 €</span>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label">Depot</span>
+            <span id="p1-depot" class="kpi-val">0,00 €</span>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label">Schritte</span>
+            <span id="p1-steps" class="kpi-val">0</span>
+          </div>
+        </div>
+
+        <div class="board-wrap">
+          <div id="board-p1" class="board-stage"></div>
+          <div id="p1-hint-bar" class="hint-banner hidden"></div>
+        </div>
+
+        <div class="depot-strip">
+          <span class="depot-label">Depot:</span>
+          <div id="p1-inv" class="depot-badges"></div>
+        </div>
+
+        <div id="p1-thought" class="thought-bubble hidden"></div>
+        <div id="p1-alert" class="liquidity-alert hidden"></div>
+      </section>
+
+      <!-- CENTER: SHARED STOCK EXCHANGE -->
+      <section class="market-panel">
+        <div class="market-header">
+          <div>
+            <h2 class="market-title">Gemeinsame Börse</h2>
+            <p class="market-meta" id="market-meta-line">Volumen: 0,00 € · Volatilität: 0%</p>
+          </div>
+          <div id="turn-action-box" class="turn-action-box">
+            <span id="turn-trades-left" class="trades-pill">5 Trades frei</span>
+            <button id="btn-end-turn" class="btn-secondary-sm" title="Zug beenden (Leertaste)">Zug beenden</button>
+          </div>
+        </div>
+
+        <!-- 4 DIRECTION ORDER CARDS -->
+        <div id="order-grid" class="order-grid"></div>
+
+        <!-- OPPOSITE RULE REMINDER STRIP -->
+        <div class="rule-strip">
+          <span>♻️ <strong>Gegenrichtungs-Prinzip:</strong> Jeder ausgeführte Schritt erzeugt <strong>+1 Token</strong> der Gegenrichtung (↑↔↓, ←↔→) im Markt!</span>
+          <span class="rule-keys hide-sm">Tasten: <code>WASD</code> / <code>1-4</code> / <code>Shift+1-4</code></span>
+        </div>
+
+        <!-- CHARTS & ORDERBOOK TABS -->
+        <div class="chart-card">
+          <div class="chart-tabs">
+            <button class="chart-tab active" data-tab="prices">📈 Kurse</button>
+            <button class="chart-tab" data-tab="supply">📊 Angebot</button>
+            <button class="chart-tab" data-tab="networth">💹 Vermögen</button>
+            <button class="chart-tab" data-tab="book">🧾 Handelsbuch</button>
+            <div class="chart-tab-spacer"></div>
+            <button id="btn-export-csv" class="btn-ghost-xs" title="Kursdaten als CSV für Excel/Python exportieren">⬇ CSV</button>
+          </div>
+
+          <div class="chart-body">
+            <div id="tab-prices" class="chart-pane active">
+              <canvas id="canvas-prices"></canvas>
+            </div>
+            <div id="tab-supply" class="chart-pane">
+              <canvas id="canvas-supply"></canvas>
+            </div>
+            <div id="tab-networth" class="chart-pane">
+              <canvas id="canvas-networth"></canvas>
+            </div>
+            <div id="tab-book" class="chart-pane orderbook-pane">
+              <div id="orderbook-list" class="orderbook-list"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT: PLAYER 2 / AI BOARD -->
+      <section id="panel-p2" class="player-panel">
+        <div class="panel-head">
+          <div class="player-id-wrap">
+            <span class="player-dot dot-p2"></span>
+            <div>
+              <h2 id="p2-name" class="player-title">KI-Broker</h2>
+              <span id="p2-status" class="player-sub">Wartet…</span>
+            </div>
+          </div>
+          <span id="p2-net-pill" class="net-pill net-p2">100,00 €</span>
+        </div>
+
+        <div class="kpi-row">
+          <div class="kpi">
+            <span class="kpi-label">Bargeld</span>
+            <span id="p2-cash" class="kpi-val">100,00 €</span>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label">Depot</span>
+            <span id="p2-depot" class="kpi-val">0,00 €</span>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label">Schritte</span>
+            <span id="p2-steps" class="kpi-val">0</span>
+          </div>
+        </div>
+
+        <div class="board-wrap">
+          <div id="board-p2" class="board-stage"></div>
+          <div id="p2-hint-bar" class="hint-banner hidden"></div>
+        </div>
+
+        <div class="depot-strip">
+          <span class="depot-label">Depot:</span>
+          <div id="p2-inv" class="depot-badges"></div>
+        </div>
+
+        <div id="p2-thought" class="thought-bubble">🧠 Beobachtet Liquidität &amp; Preise…</div>
+        <div id="p2-alert" class="liquidity-alert hidden"></div>
+      </section>
+    </main>
+
+    <!-- TOAST FEEDBACK -->
+    <div id="toast-container" class="toast-container" aria-live="assertive"></div>
+
+    <!-- SETUP / START MODAL -->
+    <div id="modal-setup" class="modal-backdrop">
+      <div class="modal-card modal-setup">
+        <div class="modal-head">
+          <div>
+            <span class="eyebrow">Wirtschaftsinformatik · Strategiespiel</span>
+            <h2>MOVE MARKET – Partie konfigurieren</h2>
+          </div>
+          <button id="btn-close-setup" class="btn-close" aria-label="Schließen">✕</button>
+        </div>
+
+        <div class="setup-grid">
+          <div class="setup-field full">
+            <label>Spielmodus</label>
+            <div class="seg-group" id="setup-mode">
+              <button class="seg active" data-val="vs_ai">🤖 Vs. KI (Runden)</button>
+              <button class="seg" data-val="hotseat">👥 2 Spieler (Lokal)</button>
+              <button class="seg" data-val="realtime">⚡ Echtzeit-Duell</button>
+              <button class="seg" data-val="demo">🍿 KI vs. KI (Demo)</button>
+            </div>
+          </div>
+
+          <div class="setup-field" id="field-ai-level">
+            <label>KI-Gegner (Stärke &amp; Strategie)</label>
+            <div class="seg-group seg-wrap" id="setup-ai">
+              <button class="seg" data-val="azubi">Azubi</button>
+              <button class="seg active" data-val="broker">Broker</button>
+              <button class="seg" data-val="hai">Market Maker</button>
+              <button class="seg" data-val="spekulant">Spekulant</button>
+            </div>
+            <p id="setup-ai-desc" class="field-hint">Optimiert Umwege per Dijkstra-Algorithmus und kauft günstige Dips.</p>
+          </div>
+
+          <div class="setup-field">
+            <label>Spielfeld-Preset</label>
+            <select id="setup-map" class="select-input">
+              <option value="handelsplatz">Handelsplatz (7×7 · Ausgewogen)</option>
+              <option value="labyrinth">Labyrinth der Kurse (9×9 · Engpässe)</option>
+              <option value="parkett">Offenes Parkett (8×8 · Spekulation)</option>
+              <option value="insel">Insel-Börse (9×9 · Brücken &amp; Maut)</option>
+              <option value="random">Zufallskarte (Fair generiert)</option>
+            </select>
+            <p id="setup-map-desc" class="field-hint">Ausgewogene 7×7-Arena mit Bonus-Münzen und cleveren Umwegen.</p>
+          </div>
+
+          <div class="setup-field">
+            <label>Startkapital</label>
+            <div class="seg-group" id="setup-cash">
+              <button class="seg" data-val="60">60 €</button>
+              <button class="seg active" data-val="100">100 €</button>
+              <button class="seg" data-val="150">150 €</button>
+            </div>
+          </div>
+
+          <div class="setup-field">
+            <label>Preiselastizität (Volatilität ε)</label>
+            <div class="seg-group" id="setup-elasticity">
+              <button class="seg" data-val="low">Ruhig</button>
+              <button class="seg active" data-val="normal">Normal</button>
+              <button class="seg" data-val="extreme">Extrem</button>
+            </div>
+          </div>
+
+          <div class="setup-field full toggles-row">
+            <label class="toggle-chip">
+              <input type="checkbox" id="setup-events" checked />
+              <span>⚡ Marktereignisse &amp; Schocks</span>
+            </label>
+            <label class="toggle-chip">
+              <input type="checkbox" id="setup-bailout" checked />
+              <span>🏦 Einmaliger Notkredit (25 €)</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="modal-foot">
+          <div class="legend-mini">
+            <span><b style="color:#f59e0b">+10€</b> Münzbonus</span>
+            <span><b>🎟️</b> Gratis-Bewegung</span>
+            <span><b style="color:#ef4444">-5€</b> Mautfeld</span>
+            <span><b>🏁</b> Ziel</span>
+          </div>
+          <button id="btn-start-game" class="btn-primary-lg">Börse eröffnen →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- HELP / RULES & ECONOMICS FORMULA MODAL -->
+    <div id="modal-help" class="modal-backdrop hidden">
+      <div class="modal-card modal-help">
+        <div class="modal-head">
+          <div>
+            <span class="eyebrow">Spielanleitung &amp; Theorie</span>
+            <h2>So funktioniert MOVE MARKET</h2>
+          </div>
+          <button id="btn-close-help" class="btn-close" aria-label="Schließen">✕</button>
+        </div>
+
+        <div class="help-grid">
+          <div class="help-box">
+            <h3>1. Ziel des Spiels</h3>
+            <p>Erreiche auf deinem eigenen Spielfeld die Zielflagge <strong>🏁</strong> vor deinem Gegner – ohne insolvent zu gehen! Beide Spieler handeln an derselben gemeinsamen Börse.</p>
+          </div>
+          <div class="help-box">
+            <h3>2. Kaufen, Depot &amp; Laufen</h3>
+            <p>Klicke direkt auf ein angrenzendes Feld (oder drücke <code>WASD</code>), um zu laufen. Besitzt du den Token schon im <strong>Depot</strong>, ist der Zug kostenlos – sonst wird er sofort zum Briefkurs (Ask) gekauft.</p>
+          </div>
+          <div class="help-box">
+            <h3>3. Gegenrichtungs-Prinzip ♻️</h3>
+            <p>Jede ausgeführte Bewegung verbraucht 1 Token und erzeugt sofort <strong>+1 Token der Gegenrichtung</strong> auf dem Markt (<code>↑↔↓</code>, <code>←↔→</code>). Dauerhaftes Rechtslaufen treibt <code>→</code> hoch und verbilligt <code>←</code>!</p>
+          </div>
+          <div class="help-box">
+            <h3>4. Taktik &amp; Insolvenz</h3>
+            <p>Kaufe Bewegungen günstig auf Vorrat, verkaufe mit Gewinn zurück, nimm clevere Umwege (<code>Pfad-Tipp</code>) oder kauf dem Gegner knappe Richtungen weg (<strong>Cornering</strong>). Wer keinen Zug mehr finanzieren kann, ist <strong>insolvent</strong>.</p>
+          </div>
+        </div>
+
+        <div class="formula-card">
+          <span class="eyebrow">Mathematisches Preismodell (Person 2 – Börse)</span>
+          <div class="formula-eq">
+            P<sub>mid</sub>(d) = clamp( P<sub>0</sub> · ( S<sub>0</sub> / max(0,85, S<sub>d</sub>) )<sup>ε</sup> · DemandBias<sub>d</sub> · Event<sub>d</sub> , P<sub>min</sub>, P<sub>max</sub> )
+          </div>
+          <p class="formula-desc">
+            <strong>S<sub>0</sub></strong> = Gleichgewichtsbestand · <strong>S<sub>d</sub></strong> = aktuelles Marktangebot · <strong>ε</strong> = Preiselastizität (0,65 / 0,98 / 1,38) · Briefkurs (Ask) = P<sub>mid</sub>·(1 + Spread/2) · Geldkurs (Bid) = P<sub>mid</sub>·(1 − Spread/2). Mehrstück-Orders berechnen den <strong>Slippage</strong>-Preis Schritt für Schritt!
+          </p>
+        </div>
+
+        <div class="shortcuts-grid">
+          <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Laufen (P1)</span>
+          <span><kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd> Laufen (P2 / Echtzeit)</span>
+          <span><kbd>1</kbd>–<kbd>4</kbd> Kaufen ins Depot</span>
+          <span><kbd>Shift</kbd>+<kbd>1</kbd>–<kbd>4</kbd> Verkaufen</span>
+          <span><kbd>Leertaste</kbd> Zug beenden</span>
+          <span><kbd>T</kbd> Günstigster Pfad</span>
+        </div>
+
+        <div class="team-bar">
+          <span><strong>Architektur:</strong></span>
+          <span>👤 Person 1: <code>src/game/</code> (Spielfeld, KI, Logik)</span>
+          <span>👤 Person 2: <code>src/market/</code> (Börse, AMM, Portfolio)</span>
+          <span>👤 Person 3: <code>src/ui/</code> (UI, Themes, Charts)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- GAME OVER / ANALYTICS MODAL -->
+    <div id="modal-gameover" class="modal-backdrop hidden">
+      <div class="modal-card modal-gameover">
+        <div class="gameover-banner">
+          <div id="go-trophy" class="go-trophy">🏆</div>
+          <h2 id="go-title">Du hast gewonnen!</h2>
+          <p id="go-reason" class="go-reason">Ziel in 12 Zügen erreicht.</p>
+        </div>
+
+        <div class="go-stats-wrap">
+          <table class="go-table">
+            <thead>
+              <tr>
+                <th>Kennzahl</th>
+                <th id="go-col-p1">Du</th>
+                <th id="go-col-p2">KI-Broker</th>
+              </tr>
+            </thead>
+            <tbody id="go-tbody"></tbody>
+          </table>
+        </div>
+
+        <div class="go-charts">
+          <div class="go-chart-box">
+            <h4>Kursverlauf der Bewegungen</h4>
+            <canvas id="canvas-go-prices"></canvas>
+          </div>
+          <div class="go-chart-box">
+            <h4>Nettovermögen (Rennen)</h4>
+            <canvas id="canvas-go-networth"></canvas>
+          </div>
+        </div>
+
+        <div class="modal-foot">
+          <div class="go-exports">
+            <button id="btn-go-csv" class="btn-secondary-sm">⬇ CSV Export</button>
+            <button id="btn-go-json" class="btn-secondary-sm">⬇ JSON Export</button>
+          </div>
+          <div class="go-actions">
+            <button id="btn-go-menu" class="btn-secondary-sm">Einstellungen</button>
+            <button id="btn-go-newmap" class="btn-secondary-sm">Neue Karte</button>
+            <button id="btn-go-rematch" class="btn-primary-lg">Revanche ↻</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modular Script Loading (works over both file:// and http://) -->
+  <script src="src/core/constants.js"></script>
+  <script src="src/core/utils.js"></script>
+  <script src="src/market/economy.js"></script>
+  <script src="src/market/portfolio.js"></script>
+  <script src="src/game/boards.js"></script>
+  <script src="src/game/pathfinding.js"></script>
+  <script src="src/game/ai.js"></script>
+  <script src="src/game/engine.js"></script>
+  <script src="src/ui/audio.js"></script>
+  <script src="src/ui/charts.js"></script>
+  <script src="src/ui/boardView.js"></script>
+  <script src="src/ui/app.js"></script>
+</body>
+</html>
